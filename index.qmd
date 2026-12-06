@@ -531,7 +531,7 @@ ggplot(
   theme_minimal()
 ```
 
-**Interpretación:** El gráfico muestra la ubicación de los municipios según sus valores en PC1 y PC2. En el eje horizontal (PC1), los municipios a la derecha tienen mejores condiciones de desarrollo (mayores coberturas y menor pobreza), mientras que los de la izquierda presentan mayores carencias. La dispersión vertical (PC2) es más limitada, lo que confirma que el PC1 es la dimensión dominante. Los municipios más alejados del centro en el eje horizontal (como el 094 hacia la derecha y el 001 hacia la izquierda) son los que tienen perfiles más extremos y, por tanto, mayor prioridad de análisis.
+**Interpretación:** El gráfico nos muestra la ubicación de los municipios según sus valores en PC1 y PC2. En el eje horizontal (PC1), los municipios a la derecha tienen mejores condiciones de desarrollo (mayores coberturas y menor pobreza), mientras que los de la izquierda presentan mayores carencias. La dispersión vertical (PC2) es más limitada, lo que confirma que el PC1 es la dimensión dominante. Los municipios más alejados del centro en el eje horizontal (como el 094 hacia la derecha y el 001 hacia la izquierda) son los que tienen perfiles más extremos y, por tanto, mayor prioridad de análisis.
 
 
 # .Construcción de un indicador sintético: precauciones
@@ -547,6 +547,7 @@ En algunos estudios se utiliza el primer componente principal como un indicador 
 - **Dependencia de las variables incluidas:** El indicador cambia si se agregan o eliminan variables. Si se incluyera, por ejemplo, una variable de seguridad ciudadana, el ranking de municipios podría alterarse significativamente.
 
 - **Los resultados pueden cambiar al actualizar la base:** Al incorporar nuevos datos o corregir errores, las puntuaciones y el ordenamiento de los municipios podrían variar. El indicador no es estático.
+
 - **No debe ser la única medida para asignar recursos:** Un indicador sintético no debe reemplazar el análisis sustantivo ni las decisiones participativas. Su uso debe ser transparente, complementado con otros criterios y con mecanismos de rendición de cuentas.
 
 En conclusión, el PC1 obtenido en este ejercicio puede servir como una **herramienta exploratoria** para identificar patrones territoriales y priorizar análisis más profundos, pero no debe utilizarse como un criterio único y automático para asignar presupuestos o clasificar municipios sin una discusión previa sobre su pertinencia y sus implicaciones distributivas.
