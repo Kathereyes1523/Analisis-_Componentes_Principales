@@ -1,0 +1,535 @@
+---
+title: "Análisis de Componentes Principales (PCA)"
+subtitle: "TALLER 5"
+author: 
+  - name: Jeimy Katherine Reyes Reyes<br>Jassir Alfonso Medina Rodríguez<br>Geraldin López Muñoz<br>Angela María Casas Salgado<br>Jefferson Stiven Castro Agudelo
+    affiliation: "Escuela Superior de Administración Pública"
+    affiliation-url: "https://www.esap.edu.co/"
+date: today
+lang: es
+title-block-banner: "#98b6ed"
+
+format:
+  html:
+    page-layout: full
+    fontsize: 14pt
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    number-sections: true
+    code-fold: true
+    code-summary: "Ver código"
+    theme: dark
+    highlight-style: monokai
+    html-math-method: katex
+    smooth-scroll: true
+    link-external-newwindow: true
+    code-overflow: scroll
+    favicon: favicon.ico
+    
+    
+editor: visual
+
+knitr:
+  opts_chunk:
+    message: false
+    warning: false
+    fig.align: center
+    fig.width: 6
+    fig.height: 6
+    out.width: "70%"
+---
+
+```{r setup}
+options(
+  knitr.table.format = "html",
+  scipen = 999
+)
+```
+
+```{=html}
+<div style="position:absolute; top:10px; right:10px;">
+<img src="Logo_Esap.png" width="180">
+</div>
+```
+
+```{=html}
+<style>
+body{
+  background-color:#f7f6ed;
+  font-size:130%;
+  text-align:justify;
+}
+</style>
+```
+
+# .Cargar paquetes
+
+```{r}
+ipak <- function(pkg){
+
+  options(repos = c(CRAN="https://cloud.r-project.org"))
+
+  new.pkg <- pkg[!(pkg %in% rownames(installed.packages()))]
+
+  if(length(new.pkg)) install.packages(new.pkg, dependencies = TRUE)
+
+  invisible(lapply(pkg, function(p)
+    suppressPackageStartupMessages(library(p, character.only = TRUE))
+  ))
+}
+
+packages <- c("tidyverse","kableExtra","psych","readxl","factoextra","corrplot")
+
+ipak(packages)
+```
+
+# .Introducción
+
+En la administración pública es común trabajar con bases de datos que contienen múltiples indicadores relacionados entre sí, como pobreza, educación, salud o servicios públicos. Cuando existen muchas variables correlacionadas, el análisis puede volverse complejo y redundante. El Análisis de Componentes Principales (PCA) es una técnica multivariada que permite resumir esta información en un número menor de variables no correlacionadas llamadas componentes principales, facilitando la visualización de patrones y la construcción de indicadores sintéticos.
+
+El presente trabajo tiene como propósito aplicar el PCA mediante el paquete prcomp() en R, siguiendo los lineamientos del documento guía. Se abordarán conceptos fundamentales como la estandarización de variables, los valores propios, la varianza explicada y las cargas factoriales, con el fin de interpretar correctamente los resultados. Finalmente, se busca reconocer la utilidad de esta técnica para la planeación territorial, así como sus limitaciones y precauciones en el contexto de la gestión pública.
+
+# .Desarrollo - Actividad 1 (Comprensión conceptual)
+
+**1. ¿Qué es el Análisis de Componentes Principales?**
+
+**Rta:** El Análisis de Componentes Principales (PCA) es una técnica estadística multivariada que permite transformar un conjunto de variables cuantitativas correlacionadas en un número menor de variables no correlacionadas llamadas componentes principales. Su objetivo es reducir la dimensionalidad de los datos conservando la mayor cantidad posible de la variabilidad original.
+
+**2. ¿Cuál es el objetivo de reducir la dimensionalidad?**
+
+**Rta:** El objetivo es simplificar el análisis cuando se tienen muchas variables. Al reducir las dimensiones, se facilita la visualización de los datos, se elimina la redundancia por alta correlación y se logra resumir la información en unos pocos indicadores sintéticos, lo que facilita la comunicación de resultados y la toma de decisiones.
+
+**3. ¿Qué diferencia existe entre una variable original y un componente principal?**
+
+**Rta:** Una variable original es una característica observada directamente en los datos (ej. pobreza, cobertura de acueducto). Un componente principal es una nueva variable construida como una combinación lineal de las variables originales, que no se puede medir directamente, sino que se calcula matemáticamente para maximizar la varianza explicada.
+
+**4. ¿Qué representan los valores propios?**
+
+**Rta:** Los valores propios (eigenvalues) representan la cantidad de varianza (información) que explica cada componente principal. Se ordenan de mayor a menor, y el primer valor propio indica cuánta variabilidad captura el primer componente. Al elevarlos al cuadrado se obtiene la desviación estándar del componente.
+
+**5. ¿Cómo se calcula la proporción de varianza explicada?**
+
+**Rta:** Se calcula dividiendo el valor propio de un componente entre la suma total de todos los valores propios. El resultado (generalmente expresado en porcentaje) indica qué fracción de la variabilidad total de los datos es capturada por ese componente.
+
+**6. ¿Qué información proporcionan las cargas de los componentes?**
+
+**Rta:** Las cargas (o rotaciones) indican el peso o la correlación de cada variable original con cada componente principal. Una carga alta (en valor absoluto) significa que esa variable tiene una influencia fuerte en la construcción del componente. El signo indica la dirección de la relación (positiva o negativa).
+
+**7. ¿Qué son las puntuaciones de los componentes?**
+
+**Rta:** Las puntuaciones (scores) son los valores que toman las observaciones (ej. municipios) en los nuevos ejes (componentes). Permiten comparar las observaciones entre sí en función de los componentes, identificando cuáles tienen valores extremos (altos o bajos) en las dimensiones resumidas.
+
+**8. ¿Por qué puede ser necesario estandarizar las variables?**
+
+**Rta:** Porque las variables pueden tener escalas y unidades muy diferentes (ej. porcentajes vs. miles de pesos). Si no se estandarizan, las variables con valores numéricos más grandes dominarían artificialmente el análisis. La estandarización (restar la media y dividir por la desviación estándar) pone todas las variables en la misma escala, asegurando que su contribución dependa de su variabilidad y no de su unidad de medida.
+
+**9. ¿Qué representa el gráfico de sedimentación?**
+
+**Rta:** El gráfico de sedimentación (scree plot) representa los valores propios en orden descendente. Su objetivo es identificar visualmente el "punto de inflexión" (donde la curva se aplana), a partir del cual los componentes adicionales explican muy poca varianza y no aportan información relevante.
+
+**10. ¿Por qué PCA no permite establecer relaciones causales?**
+
+**Rta:** Porque PCA es una técnica puramente descriptiva y exploratoria. Se basa en la correlación y la varianza de los datos, no en un diseño experimental o en una teoría causal. Los componentes son solo resúmenes matemáticos de la estructura de los datos, no demuestran que una variable "cause" a otra ni explican por qué ocurren los fenómenos.
+
+
+# .Desarrollo - Actividad 2 (PCA de indicadores municipales)
+
+Para dar cumplimiento a los lineamientos de la Actividad 2, a continuación se detalla el desarrollo de cada uno de los once puntos solicitados, los cuales se articulan con el flujo de trabajo presentado en las secciones posteriores.
+
+1. **Selección de al menos cinco indicadores:** Se seleccionaron siete indicadores cuantitativos de desarrollo municipal (ver en el item [4.1 Planteamiento del problema](#planteamiento-del-problema)).
+2. **Construcción de la matriz de correlaciones:** Se calculó la matriz con *cor()* y se representó gráficamente con *corrplot()* (ver en el item [4.5 Matriz de correlaciones](#matriz-de-correlaciones)).
+3. **Identificación de pares de variables con correlaciones elevadas:** Se identificaron las correlaciones fuertes entre pobreza y coberturas, y entre las coberturas entre sí (ver en el item [4.5 Matriz de correlaciones](#matriz-de-correlaciones)).
+4. **Aplicación del PCA mediante *prcomp()*:** Se ajustó el modelo con *center = TRUE* y *scale. = TRUE* (ver en el item [5 Implementación del PCA con prcomp()](#implementación-del-pca-con-prcomp)).
+5. **Obtención de los valores propios:** Se calcularon elevando al cuadrado las desviaciones estándar del modelo (ver en el item [5.2 Valores propios](#valores-propios)).
+6. **Cálculo de la varianza explicada y acumulada:** Se construyó una tabla con la proporción de varianza por componente y su acumulado (ver en el item [5.2 Valores propios](#valores-propios)).
+7. **Construcción del gráfico de sedimentación:** Se generó con *fviz_eig()* para visualizar el punto de inflexión (ver en el item [5.3 Gráfico de sedimentación](#gráfico-de-sedimentación)).
+8. **Determinación del número de componentes a conservar:** Se justificó la retención de **dos componentes** con base en la varianza acumulada (80,1 %) y el criterio de Kaiser (ver en el item [5.2 Valores propios](#valores-propios) y [5.3 Gráfico de sedimentación](#gráfico-de-sedimentación)).
+9. **Interpretación de las cargas de los dos primeros componentes:** Se analizaron las cargas ordenadas y se interpretó el PC1 como un índice de desarrollo y el PC2 como una dimensión económica (ver en el item [6.1 Matriz de rotaciones](#matriz-de-rotaciones)).
+10. **Identificación de municipios con puntuaciones extremas:** Se ordenaron los municipios según el PC1, identificando los de mejores condiciones (Municipio 094) y los de mayores carencias (Municipio 001) (ver en el item [8 Ordenar municipios según el primer componente](#ordenar-municipios-según-el-primer-componente)).
+11. **Conclusiones para la planeación territorial:** Se redactaron las conclusiones integrando los hallazgos del PCA con recomendaciones de política pública (ver en el item [10 Construcción de un indicador sintético: precauciones](#construcción-de-un-indicador-sintético-precauciones)).
+
+A continuación, se desarrolla cada uno de estos pasos en detalle.
+
+
+## .Planteamiento del problema
+
+Una gobernación desea caracterizar el nivel de desarrollo de sus municipios para orientar la asignación de recursos y priorizar la inversión social. Para ello, dispone de una base de datos simulada con 100 municipios y siete indicadores cuantitativos que miden condiciones socioeconómicas y de acceso a servicios.
+
+Dado que los indicadores están altamente correlacionados entre sí (por ejemplo, a mayor cobertura de acueducto suele haber mayor cobertura de alcantarillado), se aplicará un **Análisis de Componentes Principales (PCA)** para reducir la dimensionalidad y explorar las principales dimensiones que diferencian a los territorios, facilitando la interpretación de los perfiles municipales.
+
+A continuación, se presenta la identificación y descripción de las variables seleccionadas para el análisis:
+
+```{r}
+#| label: tabla-indicadores-pca
+#| message: false
+
+library(knitr)
+library(kableExtra)
+
+tabla_indicadores <- data.frame(
+  Variable = c(
+    "pobreza",
+    "cobertura_educativa",
+    "cobertura_acueducto",
+    "cobertura_alcantarillado",
+    "acceso_salud",
+    "desempleo",
+    "inversion_social"
+  ),
+  Descripcion = c(
+    "Pobreza multidimensional (%)",
+    "Cobertura educativa (%)",
+    "Cobertura de acueducto (%)",
+    "Cobertura de alcantarillado (%)",
+    "Acceso a servicios de salud (%)",
+    "Tasa de desempleo (%)",
+    "Inversión social por habitante (miles de pesos)"
+  ),
+  Unidad = c(
+    "Porcentaje",
+    "Porcentaje",
+    "Porcentaje",
+    "Porcentaje",
+    "Porcentaje",
+    "Porcentaje",
+    "Miles de pesos"
+  )
+)
+
+kable(
+  tabla_indicadores,
+  caption = "Identificación y descripción de los indicadores municipales",
+  align = "l"
+) |>
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover"))
+```
+
+**Interpretación:** La tabla resume los siete indicadores seleccionados para caracterizar el desarrollo municipal. Se incluyen variables de condiciones sociales (pobreza, desempleo), cobertura de servicios básicos (acueducto, alcantarillado), acceso a educación y salud, y capacidad de inversión. Todas las variables son cuantitativas y están expresadas en porcentajes, excepto la inversión social, que está en miles de pesos. Esta mezcla de escalas hace necesario aplicar una estandarización antes de ejecutar el PCA para evitar que la inversión social domine el análisis por tener valores numéricos más altos.
+
+## .Construcción de una base simulada
+
+```{r}
+#| label: simulacion-municipios
+#| message: false
+
+set.seed(314) # Semilla modificada respecto a la guía (2026)
+
+n <- 100
+
+# Factor latente simulado para generar perfiles diferenciados
+condicion <- rnorm(n)
+
+datos_municipios <- tibble(
+  municipio = paste("Municipio", sprintf("%03d", 1:n)),
+  pobreza = 28 - 8 * condicion + rnorm(n, 0, 4),
+  cobertura_educativa = 78 + 6 * condicion + rnorm(n, 0, 4),
+  cobertura_acueducto = 70 + 10 * condicion + rnorm(n, 0, 6),
+  cobertura_alcantarillado = 62 + 11 * condicion + rnorm(n, 0, 7),
+  acceso_salud = 76 + 5 * condicion + rnorm(n, 0, 4),
+  desempleo = 12 - 2.5 * condicion + rnorm(n, 0, 1.8),
+  inversion_social = 650 + 100 * condicion + rnorm(n, 0, 80)
+) %>%
+  mutate(
+    across(
+      c(pobreza, cobertura_educativa, cobertura_acueducto,
+        cobertura_alcantarillado, acceso_salud, desempleo),
+      ~ pmin(pmax(.x, 0), 100)
+    ),
+    inversion_social = pmax(inversion_social, 50)
+  )
+
+head(datos_municipios)
+```
+
+::: callout-note
+Se modificó la semilla de simulación por *set.seed(314)*. Esto genera una base de datos distinta en sus valores específicos, pero conserva la misma estructura, distribución y relación entre las variables. La semilla garantiza la reproducibilidad del ejercicio.
+:::
+
+## .Exploración inicial
+
+```{r}
+glimpse(datos_municipios)
+```
+
+```{r}
+summary(datos_municipios)
+```
+
+```{r}
+# Comprobar valores faltantes
+colSums(is.na(datos_municipios))
+```
+
+## .Selección de variables
+
+Se excluye el identificador municipio, porque no es una variable cuantitativa que deba participar en el cálculo de componentes.
+
+```{r}
+indicadores <- datos_municipios %>%
+  select(
+    pobreza,
+    cobertura_educativa,
+    cobertura_acueducto,
+    cobertura_alcantarillado,
+    acceso_salud,
+    desempleo,
+    inversion_social
+  )
+```
+
+## .Matriz de correlaciones
+
+```{r}
+matriz_cor <- cor(indicadores)
+
+round(matriz_cor, 2)
+```
+**Interpretación:** Los indicadores presentan una estructura de asociación clara. La pobreza se correlaciona negativamente con todas las coberturas de servicios (entre -0,74 y -0,78) y con la inversión social (-0,70), y positivamente con el desempleo (0,71). Las coberturas (educación, acueducto, alcantarillado y salud) muestran correlaciones positivas altas entre sí (0,64 a 0,71), lo que evidencia redundancia. Esta alta intercorrelación justifica la aplicación del PCA para reducir dimensiones sin perder información.
+
+```{r}
+corrplot(
+  matriz_cor,
+  method = "color",
+  type = "upper",
+  addCoef.col = "black",
+  tl.col = "black",
+  tl.srt = 45
+)
+```
+
+**Interpretación:** El gráfico confirma visualmente la estructura de asociación entre los indicadores. Se observa un bloque de correlaciones positivas (tonos azules) entre las cuatro coberturas de servicios (educación, acueducto, alcantarillado y salud) y la inversión social, lo que indica que tienden a moverse juntas. Por el contrario, la pobreza y el desempleo muestran correlaciones negativas (tonos rojos) con todas las coberturas y con la inversión. Esta representación facilita la identificación de la redundancia entre variables (información compartida), que es precisamente lo que el PCA buscará resumir en nuevos componentes.
+
+
+# .Implementación del PCA con prcomp()
+
+## .Estandarización y ajuste del modelo
+
+```{r}
+modelo_pca <- prcomp(
+  indicadores,
+  center = TRUE,
+  scale. = TRUE
+)
+
+modelo_pca
+```
+**Interpretación:** Con la estandarización aplicada, el PC1 concentra el patrón más claro: las coberturas de servicios y la inversión social tienen cargas positivas (≈0,37), mientras que la pobreza y el desempleo presentan cargas negativas (≈-0,40 y -0,36). Esto indica que el PC1 representa un índice de condiciones favorables de desarrollo: valores altos reflejan municipios con mejores coberturas y menor pobreza. El PC2 está dominado por el desempleo (0,67) y la inversión social (0,57), capturando una dimensión económica distinta a la de las coberturas básicas.
+
+
+## .Resumen de los componentes
+
+```{r}
+summary(modelo_pca)
+```
+
+**Interpretación:** El primer componente (PC1) explica por sí solo el 73,9 % de la variabilidad total de los datos, lo cual es un porcentaje muy alto y confirma que existe una dimensión dominante (las condiciones de desarrollo). Al agregar el PC2, la varianza acumulada sube a 80,1 %. Con solo dos componentes, se logra conservar más del 80 % de la información original, lo que representa una reducción importante de dimensionalidad (de 7 variables a 2). Los componentes restantes (PC3 a PC7) aportan proporciones pequeñas (entre 2,4 % y 5,3 % cada uno), lo que indica que su contribución marginal es baja.
+
+
+## .Valores propios
+
+```{r}
+valores_propios <- modelo_pca$sdev^2
+
+tabla_valores <- tibble(
+  Componente = paste0("PC", seq_along(valores_propios)),
+  Valor_propio = valores_propios,
+  Varianza_porcentual = 100 * valores_propios / sum(valores_propios),
+  Varianza_acumulada = 100 * cumsum(valores_propios) / sum(valores_propios)
+)
+
+tabla_valores
+```
+
+**Interpretación:** La tabla confirma que el PC1 tiene un valor propio de 5,17, muy superior al umbral de 1 del criterio de Kaiser, y explica el 73,9 % de la varianza total. El PC2 tiene un valor propio de 0,434 (6,2 %), que aunque es menor a 1, permite alcanzar un 80,1 % de varianza acumulada. A partir del PC3, los valores propios caen por debajo de 0,4 y la varianza acumulada crece muy lentamente. Por lo tanto, la evidencia estadística y el criterio de interpretabilidad sugieren conservar dos componentes, que en conjunto resumen el 80,1 % de la información original.
+
+
+## .Gráfico de sedimentación
+
+```{r}
+fviz_eig(
+  modelo_pca,
+  addlabels = TRUE,
+  ylim = c(0, 100)
+) +
+  labs(
+    title = "Gráfico de sedimentación del PCA",
+    x = "Componentes principales",
+    y = "Porcentaje de varianza explicada"
+  ) +
+  theme_minimal()
+```
+
+**Interpretación:** El gráfico muestra una caída abrupta desde el PC1 (73,9 %) hasta el PC2 (6,2 %), y a partir del PC3 la curva se aplana casi por completo (5,3 %, 4,6 %, etc.). Este "punto de inflexión" visual, combinado con la varianza acumulada (80,1 % con dos componentes) y el criterio de Kaiser (solo el PC1 supera el valor propio de 1), confirma que retener dos componentes es la decisión más adecuada para resumir la estructura de los datos, capturando la mayor parte de la información y descartando el ruido de los componentes restantes.
+
+
+# .Interpretación de los componentes principales
+
+## .Matriz de rotaciones
+
+```{r}
+round(modelo_pca$rotation, 3)
+```
+
+**Interpretación:** La matriz muestra las cargas de cada variable en los componentes. Para el PC1, las coberturas de servicios (educativa, acueducto, alcantarillado y salud) y la inversión social tienen cargas positivas (entre 0,37 y 0,38), mientras que la pobreza (-0,40) y el desempleo (-0,36) tienen cargas negativas. Esto indica que el PC1 representa un índice de condiciones favorables de desarrollo: valores altos corresponden a municipios con mejores coberturas y menor pobreza. En el PC2, las cargas dominantes son el desempleo (0,67) y la inversión social (0,57), junto con el acceso a salud (0,44), lo que sugiere una dimensión de dinámica económica y esfuerzo fiscal, independiente de las coberturas básicas.
+
+Para facilitar la interpretación de los dos primeros componentes:
+
+```{r}
+cargas <- as.data.frame(modelo_pca$rotation) %>%
+  rownames_to_column("Variable")
+
+cargas %>%
+  select(Variable, PC1, PC2) %>%
+  arrange(desc(abs(PC1)))
+```
+
+**Interpretación:** el análisis se centra en las variables de mayor magnitud y en la dirección de sus signos. En el PC1, las cargas más altas corresponden a la pobreza (-0,40) y a la cobertura de alcantarillado (0,38), seguidas de cerca por el acueducto, la salud, la educación y la inversión social (todas con valores entre 0,36 y 0,38). Se observa un patrón de signos opuestos: las variables de cobertura y la inversión tienen signo positivo, mientras que la pobreza y el desempleo tienen signo negativo. Este patrón, relacionado con el fenómeno público estudiado (desarrollo municipal), permite interpretar el PC1 como una dimensión de condiciones favorables de desarrollo y acceso a servicios. Es importante notar que esta interpretación no se basa en una sola variable, sino en el conjunto coherente de cargas. Además, el signo global del componente es arbitrario: si se invirtiera, la interpretación sustantiva sería la misma, solo cambiaría la dirección (valores altos indicarían condiciones desfavorables).
+
+En el PC2, las variables dominantes son el desempleo (0,67) y la inversión social (0,57), ambas con signo positivo, junto con el acceso a salud (0,44). Este componente parece capturar una dimensión distinta, posiblemente asociada a la dinámica económica y el esfuerzo fiscal del municipio, independiente de las coberturas básicas.
+
+## .Gráfico de variables
+
+```{r}
+fviz_pca_var(
+  modelo_pca,
+  col.var = "contrib",
+  gradient.cols = c("#2E86AB", "#F6C85F", "#D1495B"),
+  repel = TRUE
+) +
+  labs(
+    title = "Círculo de correlaciones de las variables",
+    color = "Contribución"
+  ) +
+  theme_minimal()
+```
+
+**Interpretación:** Las flechas de las coberturas (educación, acueducto, alcantarillado y salud) y la inversión social apuntan hacia la derecha, indicando que están positivamente correlacionadas y son las principales contribuyentes al PC1. La pobreza y el desempleo apuntan hacia la izquierda, confirmando su correlación negativa con las coberturas. El gráfico evidencia que el PC1 separa a los municipios según su nivel de desarrollo: a la derecha los de mejores condiciones, a la izquierda los de mayores carencias.
+
+
+## .Gráfico de individuos
+
+```{r}
+fviz_pca_ind(
+  modelo_pca,
+  geom = "point",
+  pointsize = 2,
+  alpha.ind = 0.7,
+  repel = TRUE
+) +
+  labs(
+    title = "Representación de los municipios en el plano principal"
+  ) +
+  theme_minimal()
+```
+
+**Interpretación:** El gráfico ubica a los 100 municipios en el plano de los dos primeros componentes (Dim1 = 73,9 %; Dim2 = 6,2 %). La mayoría de los puntos se concentran cerca del origen (0,0), lo que indica perfiles promedio. Los municipios ubicados hacia la derecha (valores positivos en PC1) tienen mejores condiciones de desarrollo (mayores coberturas y menor pobreza), mientras que los que están hacia la izquierda presentan mayores carencias. La dispersión horizontal es mucho mayor que la vertical, lo que confirma que el PC1 es la dimensión dominante. Los puntos más alejados del centro representan municipios con perfiles extremos que podrían requerir atención prioritaria.
+
+
+## .Biplot
+
+```{r}
+fviz_pca_biplot(
+  modelo_pca,
+  repel = TRUE,
+  col.var = "#D1495B",
+  col.ind = "#2E86AB",
+  alpha.ind = 0.65
+) +
+  labs(
+    title = "Biplot del PCA de indicadores municipales"
+  ) +
+  theme_minimal()
+```
+
+**Interpretación:**  El biplot combina la ubicación de los municipios (puntos azules) con la dirección de las variables (flechas rojas). Los municipios ubicados hacia la derecha (valores positivos en PC1) se alinean con las flechas de inversión social, acceso a salud, coberturas de acueducto, alcantarillado y educación, lo que indica que tienen mejores condiciones de desarrollo. Por el contrario, los municipios hacia la izquierda se orientan hacia las flechas de pobreza y desempleo, reflejando mayores carencias. En el eje vertical (PC2), el desempleo tira hacia arriba, mientras que la mayoría de las coberturas se concentran cerca del eje horizontal. Esto permite identificar perfiles territoriales: a la derecha los municipios con mejores condiciones, a la izquierda los que requieren mayor atención.
+
+
+# .Puntuaciones e interpretación de municipios
+
+## .Obtener puntuaciones
+
+```{r}
+puntuaciones <- as.data.frame(modelo_pca$x)
+
+head(puntuaciones)
+```
+
+**Interpretación:** La tabla muestra los valores de los primeros 6 municipios en los 7 componentes. El PC1 es el más relevante (73,9 % de la varianza). Los valores negativos en PC1 (como el municipio 1 con -2,18 o el 4 con -1,33) indican perfiles con mayor pobreza y menores coberturas, mientras que los valores positivos (como el municipio 2 con 1,05) reflejan mejores condiciones de desarrollo. El PC2 captura una dimensión secundaria (desempleo e inversión social): valores altos como el del municipio 4 (1,73) sugieren una dinámica económica particular. Estas puntuaciones son la base para ordenar y comparar los municipios según su nivel de desarrollo.
+
+
+Se pueden unir con los nombres de los municipios:
+
+```{r}
+municipios_pca <- bind_cols(
+  datos_municipios %>% select(municipio),
+  puntuaciones
+)
+
+head(municipios_pca)
+```
+
+**Interpretación:** La tabla vincula cada municipio con sus valores en los componentes. El PC1 permite clasificar a los municipios según su nivel de desarrollo: valores negativos (como el Municipio 001 con -2,18 o el 004 con -1,33) indican perfiles con mayores carencias (más pobreza, menos coberturas), mientras que valores positivos (como el Municipio 002 con 1,05) reflejan mejores condiciones. El PC2 añade matices sobre la dinámica económica: el Municipio 004 destaca con 1,73, lo que sugiere un perfil particular (posiblemente con mayor inversión social pero también mayor desempleo). Esta tabla es la base para priorizar recursos hacia los territorios con peores indicadores.
+
+
+# .Ordenar municipios según el primer componente
+
+```{r}
+municipios_pca %>%
+  arrange(desc(PC1)) %>%
+  select(municipio, PC1, PC2) %>%
+  head(10)
+```
+
+**Interpretación:** El ranking ordena los municipios según su valor en el PC1. Los primeros lugares (Municipio 094 con 4,56; Municipio 095 con 3,98; Municipio 037 con 3,86) corresponden a los territorios con mejores condiciones de desarrollo: altas coberturas de servicios, mayor inversión social y bajos niveles de pobreza y desempleo. Estos municipios podrían considerarse referentes o casos de éxito. Por el contrario, los municipios con los valores más negativos en PC1 (como el 001 con -2,18 o el 004 con -1,33, vistos en la tabla anterior) son los que presentan mayores carencias y deberían priorizarse en la asignación de recursos y en el diseño de políticas de choque.
+
+```{r}
+#| label: municipios-menor-pc1
+#| message: false
+
+municipios_pca %>%
+  arrange(PC1) %>% 
+  select(municipio, PC1, PC2) %>%
+  head(10)
+```
+
+**Interpretación:** Al ordenar de menor a mayor, se identifican los municipios con puntuaciones más negativas en PC1 (como el Municipio 001 con -2,18 y el 004 con -1,33). Estos territorios presentan los mayores rezagos en coberturas, altos niveles de pobreza y desempleo, y por tanto requieren atención prioritaria en la asignación de recursos.
+
+
+# .Visualizar las puntuaciones
+
+```{r}
+ggplot(
+  municipios_pca,
+  aes(x = PC1, y = PC2, label = municipio)
+) +
+  geom_point(alpha = 0.7) +
+  labs(
+    title = "Puntuaciones de municipios en los dos primeros componentes",
+    x = "Primer componente principal",
+    y = "Segundo componente principal"
+  ) +
+  theme_minimal()
+```
+
+**Interpretación:** El gráfico muestra la ubicación de los municipios según sus valores en PC1 y PC2. En el eje horizontal (PC1), los municipios a la derecha tienen mejores condiciones de desarrollo (mayores coberturas y menor pobreza), mientras que los de la izquierda presentan mayores carencias. La dispersión vertical (PC2) es más limitada, lo que confirma que el PC1 es la dimensión dominante. Los municipios más alejados del centro en el eje horizontal (como el 094 hacia la derecha y el 001 hacia la izquierda) son los que tienen perfiles más extremos y, por tanto, mayor prioridad de análisis.
+
+
+# .Construcción de un indicador sintético: precauciones
+
+En algunos estudios se utiliza el primer componente principal como un indicador sintético para clasificar o priorizar territorios. Si bien esta práctica puede ser útil cuando el PC1 resume una dimensión coherente (como en este caso, un índice de desarrollo), se deben considerar las siguientes precauciones antes de utilizarlo en la gestión pública:
+
+- **El primer componente maximiza la varianza, no la relevancia normativa:** El PC1 captura la mayor variabilidad estadística de los datos, pero eso no significa que refleje las prioridades de política pública. Un indicador sintético debe construirse con base en un marco conceptual y no solo en la estructura estadística.
+
+- **Ponderaciones derivadas de los datos:** Las cargas que definen el PC1 son producto de las correlaciones observadas en la muestra, no de decisiones democráticas o técnicas sobre qué es más importante para el desarrollo. Por ejemplo, la cobertura de acueducto puede tener un peso similar a la inversión social, aunque su relevancia social sea distinta.
+
+- **Dirección arbitraria:** El signo del componente puede invertirse sin cambiar la solución. En este ejercicio, valores altos en PC1 indican mejores condiciones, pero un investigador podría haber invertido los signos y la interpretación sería opuesta. Es crucial documentar y justificar la orientación elegida.
+
+- **Dependencia de las variables incluidas:** El indicador cambia si se agregan o eliminan variables. Si se incluyera, por ejemplo, una variable de seguridad ciudadana, el ranking de municipios podría alterarse significativamente.
+
+- **Los resultados pueden cambiar al actualizar la base:** Al incorporar nuevos datos o corregir errores, las puntuaciones y el ordenamiento de los municipios podrían variar. El indicador no es estático.
+- **No debe ser la única medida para asignar recursos:** Un indicador sintético no debe reemplazar el análisis sustantivo ni las decisiones participativas. Su uso debe ser transparente, complementado con otros criterios y con mecanismos de rendición de cuentas.
+
+En conclusión, el PC1 obtenido en este ejercicio puede servir como una **herramienta exploratoria** para identificar patrones territoriales y priorizar análisis más profundos, pero no debe utilizarse como un criterio único y automático para asignar presupuestos o clasificar municipios sin una discusión previa sobre su pertinencia y sus implicaciones distributivas.
+
+
