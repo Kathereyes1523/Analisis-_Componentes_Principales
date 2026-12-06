@@ -96,21 +96,31 @@ El presente trabajo tiene como propósito aplicar el PCA mediante el paquete prc
 
 **Rta:** El Análisis de Componentes Principales (PCA) es una técnica estadística multivariada que permite transformar un conjunto de variables cuantitativas correlacionadas en un número menor de variables no correlacionadas llamadas componentes principales. Su objetivo es reducir la dimensionalidad de los datos conservando la mayor cantidad posible de la variabilidad original.
 
+---
+
 **2. ¿Cuál es el objetivo de reducir la dimensionalidad?**
 
 **Rta:** El objetivo es simplificar el análisis cuando se tienen muchas variables. Al reducir las dimensiones, se facilita la visualización de los datos, se elimina la redundancia por alta correlación y se logra resumir la información en unos pocos indicadores sintéticos, lo que facilita la comunicación de resultados y la toma de decisiones.
+
+---
 
 **3. ¿Qué diferencia existe entre una variable original y un componente principal?**
 
 **Rta:** Una variable original es una característica observada directamente en los datos (ej. pobreza, cobertura de acueducto). Un componente principal es una nueva variable construida como una combinación lineal de las variables originales, que no se puede medir directamente, sino que se calcula matemáticamente para maximizar la varianza explicada.
 
+---
+
 **4. ¿Qué representan los valores propios?**
 
 **Rta:** Los valores propios (eigenvalues) representan la cantidad de varianza (información) que explica cada componente principal. Se ordenan de mayor a menor, y el primer valor propio indica cuánta variabilidad captura el primer componente. Al elevarlos al cuadrado se obtiene la desviación estándar del componente.
 
+---
+
 **5. ¿Cómo se calcula la proporción de varianza explicada?**
 
 **Rta:** Se calcula dividiendo el valor propio de un componente entre la suma total de todos los valores propios. El resultado (generalmente expresado en porcentaje) indica qué fracción de la variabilidad total de los datos es capturada por ese componente.
+
+---
 
 **6. ¿Qué información proporcionan las cargas de los componentes?**
 
@@ -118,20 +128,29 @@ El presente trabajo tiene como propósito aplicar el PCA mediante el paquete prc
 
 **7. ¿Qué son las puntuaciones de los componentes?**
 
+---
+
 **Rta:** Las puntuaciones (scores) son los valores que toman las observaciones (ej. municipios) en los nuevos ejes (componentes). Permiten comparar las observaciones entre sí en función de los componentes, identificando cuáles tienen valores extremos (altos o bajos) en las dimensiones resumidas.
+
+---
 
 **8. ¿Por qué puede ser necesario estandarizar las variables?**
 
 **Rta:** Porque las variables pueden tener escalas y unidades muy diferentes (ej. porcentajes vs. miles de pesos). Si no se estandarizan, las variables con valores numéricos más grandes dominarían artificialmente el análisis. La estandarización (restar la media y dividir por la desviación estándar) pone todas las variables en la misma escala, asegurando que su contribución dependa de su variabilidad y no de su unidad de medida.
 
+---
+
 **9. ¿Qué representa el gráfico de sedimentación?**
 
 **Rta:** El gráfico de sedimentación (scree plot) representa los valores propios en orden descendente. Su objetivo es identificar visualmente el "punto de inflexión" (donde la curva se aplana), a partir del cual los componentes adicionales explican muy poca varianza y no aportan información relevante.
+
+---
 
 **10. ¿Por qué PCA no permite establecer relaciones causales?**
 
 **Rta:** Porque PCA es una técnica puramente descriptiva y exploratoria. Se basa en la correlación y la varianza de los datos, no en un diseño experimental o en una teoría causal. Los componentes son solo resúmenes matemáticos de la estructura de los datos, no demuestran que una variable "cause" a otra ni explican por qué ocurren los fenómenos.
 
+---
 
 # .Desarrollo - Actividad 2 (PCA de indicadores municipales)
 

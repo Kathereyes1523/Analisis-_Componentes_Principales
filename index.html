@@ -230,24 +230,34 @@ body{
 <h1 data-number="3"><span class="header-section-number">3</span> .Desarrollo - Actividad 1 (Comprensión conceptual)</h1>
 <p><strong>1. ¿Qué es el Análisis de Componentes Principales?</strong></p>
 <p><strong>Rta:</strong> El Análisis de Componentes Principales (PCA) es una técnica estadística multivariada que permite transformar un conjunto de variables cuantitativas correlacionadas en un número menor de variables no correlacionadas llamadas componentes principales. Su objetivo es reducir la dimensionalidad de los datos conservando la mayor cantidad posible de la variabilidad original.</p>
+<hr>
 <p><strong>2. ¿Cuál es el objetivo de reducir la dimensionalidad?</strong></p>
 <p><strong>Rta:</strong> El objetivo es simplificar el análisis cuando se tienen muchas variables. Al reducir las dimensiones, se facilita la visualización de los datos, se elimina la redundancia por alta correlación y se logra resumir la información en unos pocos indicadores sintéticos, lo que facilita la comunicación de resultados y la toma de decisiones.</p>
+<hr>
 <p><strong>3. ¿Qué diferencia existe entre una variable original y un componente principal?</strong></p>
 <p><strong>Rta:</strong> Una variable original es una característica observada directamente en los datos (ej. pobreza, cobertura de acueducto). Un componente principal es una nueva variable construida como una combinación lineal de las variables originales, que no se puede medir directamente, sino que se calcula matemáticamente para maximizar la varianza explicada.</p>
+<hr>
 <p><strong>4. ¿Qué representan los valores propios?</strong></p>
 <p><strong>Rta:</strong> Los valores propios (eigenvalues) representan la cantidad de varianza (información) que explica cada componente principal. Se ordenan de mayor a menor, y el primer valor propio indica cuánta variabilidad captura el primer componente. Al elevarlos al cuadrado se obtiene la desviación estándar del componente.</p>
+<hr>
 <p><strong>5. ¿Cómo se calcula la proporción de varianza explicada?</strong></p>
 <p><strong>Rta:</strong> Se calcula dividiendo el valor propio de un componente entre la suma total de todos los valores propios. El resultado (generalmente expresado en porcentaje) indica qué fracción de la variabilidad total de los datos es capturada por ese componente.</p>
+<hr>
 <p><strong>6. ¿Qué información proporcionan las cargas de los componentes?</strong></p>
 <p><strong>Rta:</strong> Las cargas (o rotaciones) indican el peso o la correlación de cada variable original con cada componente principal. Una carga alta (en valor absoluto) significa que esa variable tiene una influencia fuerte en la construcción del componente. El signo indica la dirección de la relación (positiva o negativa).</p>
 <p><strong>7. ¿Qué son las puntuaciones de los componentes?</strong></p>
+<hr>
 <p><strong>Rta:</strong> Las puntuaciones (scores) son los valores que toman las observaciones (ej. municipios) en los nuevos ejes (componentes). Permiten comparar las observaciones entre sí en función de los componentes, identificando cuáles tienen valores extremos (altos o bajos) en las dimensiones resumidas.</p>
+<hr>
 <p><strong>8. ¿Por qué puede ser necesario estandarizar las variables?</strong></p>
 <p><strong>Rta:</strong> Porque las variables pueden tener escalas y unidades muy diferentes (ej. porcentajes vs.&nbsp;miles de pesos). Si no se estandarizan, las variables con valores numéricos más grandes dominarían artificialmente el análisis. La estandarización (restar la media y dividir por la desviación estándar) pone todas las variables en la misma escala, asegurando que su contribución dependa de su variabilidad y no de su unidad de medida.</p>
+<hr>
 <p><strong>9. ¿Qué representa el gráfico de sedimentación?</strong></p>
 <p><strong>Rta:</strong> El gráfico de sedimentación (scree plot) representa los valores propios en orden descendente. Su objetivo es identificar visualmente el “punto de inflexión” (donde la curva se aplana), a partir del cual los componentes adicionales explican muy poca varianza y no aportan información relevante.</p>
+<hr>
 <p><strong>10. ¿Por qué PCA no permite establecer relaciones causales?</strong></p>
 <p><strong>Rta:</strong> Porque PCA es una técnica puramente descriptiva y exploratoria. Se basa en la correlación y la varianza de los datos, no en un diseño experimental o en una teoría causal. Los componentes son solo resúmenes matemáticos de la estructura de los datos, no demuestran que una variable “cause” a otra ni explican por qué ocurren los fenómenos.</p>
+<hr>
 </section>
 <section id="desarrollo---actividad-2-pca-de-indicadores-municipales" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> .Desarrollo - Actividad 2 (PCA de indicadores municipales)</h1>
